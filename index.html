@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenCE Mod Store — Halo 1</title>
+  <style>
+    :root {
+      --bg: #080d12; --surface: #121b24; --surface-2: #192531;
+      --primary: #00a8ff; --secondary: #1db954; --demo: #ff9800;
+      --star: #ffb703; --text: #f1f5f9; --muted: #90a4ae;
+      --border: #22303e; --danger: #ef5350;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { width: 100%; min-height: 100vh; background: var(--bg); color: var(--text); }
+    header {
+      position: sticky; top: 0; z-index: 20; width: 100%;
+      background: rgba(8, 13, 18, 0.95); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 12px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { font-size: 1.2rem; font-weight: 800; }
+    .brand span { color: var(--primary); }
+    .brand small { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-left: 6px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button { border: none; cursor: pointer; font-weight: 600; border-radius: 20px; padding: 8px 14px; font-size: 0.85rem; }
+    .btn-primary { background: var(--primary); color: #041018; }
+    .btn-green { background: var(--secondary); color: #041018; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-steam { background: #171a21; color: #fff; border: 1px solid #3c4856; }
+    .btn-steam.connected { border-color: var(--secondary); color: var(--secondary); }
+    .btn-copy { background: var(--surface); color: var(--muted); border: 1px solid var(--border); font-size: 0.68rem; padding: 3px 8px; border-radius: 8px; }
+    main { width: 100%; padding: 16px 18px 48px; }
+    .search-box { width: 100%; padding: 12px 18px; border-radius: 24px; margin-bottom: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.95rem; outline: none; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn { flex: 1; padding: 10px 14px; border-radius: 12px; font-size: 0.9rem; font-weight: 700; background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+    .tab-btn.active-community { background: rgba(0,168,255,.16); color: var(--primary); border-color: var(--primary); }
+    .tab-btn.active-steam { background: rgba(29,185,84,.16); color: var(--secondary); border-color: var(--secondary); }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
+    .chip { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 6px 13px; border-radius: 18px; white-space: nowrap; font-size: 0.82rem; cursor: pointer; }
+    .chip.active { background: var(--primary); color: #041018; border-color: var(--primary); font-weight: 700; }
+    .status-bar { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .status-bar strong { color: var(--text); }
+    h2 { font-size: 1.08rem; margin: 10px 0 12px; }
+    .section-count { font-size: 0.82rem; color: var(--muted); font-weight: 500; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; width: 100%; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .card-img-wrap { position: relative; width: 100%; height: 156px; background: #0e161d; }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge-row { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; }
+    .badge { font-size: 0.68rem; padding: 3px 9px; border-radius: 10px; font-weight: 800; }
+    .badge-community { background: rgba(0,168,255,.94); color: #041018; }
+    .badge-mcc { background: rgba(29,185,84,.94); color: #041018; }
+    .badge-demo { background: rgba(255,152,0,.95); color: #041018; }
+    .badge-full { background: rgba(29,185,84,.95); color: #041018; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; flex: 1; gap: 6px; }
+    .card-title { font-size: 1rem; font-weight: 700; }
+    .card-meta { font-size: 0.78rem; color: var(--muted); }
+    .card-desc { font-size: 0.82rem; color: #cfd8dc; line-height: 1.35; flex: 1; }
+    .path-box { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--surface-2); padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); }
+    .card-path { font-family: ui-monospace, monospace; font-size: 0.68rem; color: #cbd5e1; word-break: break-all; }
+    .rating-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .stars { display: flex; align-items: center; gap: 2px; }
+    .star-btn { background: transparent; border: none; padding: 2px; font-size: 1.15rem; color: #3c4b59; cursor: pointer; }
+    .star-btn.filled { color: var(--star); }
+    .zero-btn { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); font-size: 0.68rem; padding: 2px 7px; border-radius: 8px; margin-left: 4px; }
+    .zero-btn.active { border-color: var(--danger); color: var(--danger); }
+    .rating-label { font-size: 0.74rem; color: var(--muted); }
+    .card-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .card-actions button { flex: 1; }
+    .empty-state { grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--border); border-radius: 16px; padding: 32px 20px; text-align: center; color: var(--muted); }
+    .empty-state p { margin-bottom: 14px; font-size: 0.9rem; line-height: 1.4; }
+    dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: min(94vw, 500px); margin: auto; }
+    dialog::backdrop { background: rgba(0,0,0,.76); }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.9rem; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">OpenCE <span>Mod Store</span><small>Halo 1</small></div>
+    <div class="header-actions">
+      <button id="uploadBtn" class="btn-primary" onclick="openUploadModal()">+ Subir mod</button>
+      <button class="btn-outline" onclick="toggleFullscreen()">Pantalla completa</button>
+      <button id="steamBtn" class="btn-steam" onclick="loginSteam()">Iniciar sesión Steam</button>
+    </div>
+  </header>
+  <main>
+    <div class="tabs">
+      <button id="tabCommunity" class="tab-btn active-community" onclick="switchTab('COMMUNITY')">Comunidad (mods/)</button>
+      <button id="tabSteam" class="tab-btn" onclick="switchTab('STEAM')">Steam / MCC (MCC_mods/)</button>
+    </div>
+    <input id="searchInput" class="search-box" type="search" placeholder="Buscar mods de Halo 1..." oninput="render()" />
+    <div class="chips" id="chips"></div>
+    <div class="status-bar" id="statusBar"></div>
+    <section>
+      <h2 id="sectionHeading">Comunidad <span class="section-count"></span></h2>
+      <div class="grid" id="modGrid"></div>
+    </section>
+  </main>
+
+  <dialog id="modModal">
+    <h3 id="modalTitle" style="margin-bottom:12px;">Subir mod de Comunidad</h3>
+    <input type="hidden" id="editingModId" />
+    <div class="field"><label>Nombre del mod</label><input id="mTitle" type="text" placeholder="Ej: Halo 1 Campaign Overhaul" /></div>
+    <div class="row-2">
+      <div class="field"><label>Autor</label><input id="mAuthor" type="text" /></div>
+      <div class="field"><label>Versión</label><input id="mVersion" type="text" placeholder="0.1-demo" /></div>
+    </div>
+    <div class="row-2">
+      <div class="field"><label>Estado</label><select id="mStage"><option value="DEMO">Demo</option><option value="FULL">Mod completo</option></select></div>
+      <div class="field"><label>Categoría</label><select id="mCategory"><option value="Mapas">Mapas</option><option value="Texturas">Texturas</option><option value="Audio">Audio</option><option value="HUD">HUD</option></select></div>
+    </div>
+    <div class="field"><label>Nombre de carpeta en mods/</label><input id="mFolder" type="text" placeholder="mi_mod_halo1" /></div>
+    <div class="field"><label>Descripción / Notas</label><textarea id="mDesc"></textarea></div>
+    <div class="row-2">
+      <div class="field"><label>Imagen de portada (URL)</label><input id="mImage" type="url" /></div>
+      <div class="field"><label>Enlace de descarga (.zip)</label><input id="mDownload" type="url" /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="document.getElementById('modModal').close()">Cancelar</button>
+      <button class="btn-green" onclick="saveMod()">Guardar</button>
+    </div>
+  </dialog>
+
+  <script>
+    const BASE_ANDROID_PATH = "Android/data/com.halo.decomp/files";
+    const STEAM_MCC_APP_ID = "976730";
+    const COMMUNITY_CHIPS = ["Todos", "Demo", "Completo", "Mapas", "Texturas", "Audio", "HUD"];
+    const COMMUNITY_KEY = "opence_community_only_v1";
+    const RATINGS_KEY = "opence_ratings_v3";
+    let COMMUNITY_MODS = JSON.parse(localStorage.getItem(COMMUNITY_KEY) || "[]");
+    let STEAM_MODS = [];
+    let userRatings = JSON.parse(localStorage.getItem(RATINGS_KEY) || "{}");
+    let activeTab = "COMMUNITY";
+    let activeChip = "Todos";
+
+    const targetPath = (m, s) => s ? `${BASE_ANDROID_PATH}/MCC_mods/${m.steamId}/` : `${BASE_ANDROID_PATH}/mods/${m.folderName}/`;
+    const setStatus = h => document.getElementById("statusBar").innerHTML = h;
+    function copyPath(p) { navigator.clipboard?.writeText(p); setStatus(`<span>Ruta copiada: <strong>${p}</strong></span>`); }
+    function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+    function loginSteam() {
+      const r = encodeURIComponent(location.href), realm = encodeURIComponent(location.origin);
+      open(`https://steamcommunity.com/openid/login?openid.ns=http://specs.openid.net/auth/2.0&openid.mode=checkid_setup&openid.return_to=${r}&openid.realm=${realm}&openid.identity=http://specs.openid.net/auth/2.0/identifier_select&openid.claimed_id=http://specs.openid.net/auth/2.0/identifier_select`, "_blank");
+    }
+    function switchTab(t) {
+      activeTab = t; activeChip = "Todos";
+      document.getElementById("tabCommunity").className = "tab-btn" + (t === "COMMUNITY" ? " active-community" : "");
+      document.getElementById("tabSteam").className = "tab-btn" + (t === "STEAM" ? " active-steam" : "");
+      document.getElementById("uploadBtn").style.display = t === "COMMUNITY" ? "inline-block" : "none";
+      if (t === "STEAM") syncSteamWorkshop();
+      renderChips(); render();
+    }
+    async function syncSteamWorkshop() {
+      setStatus("<span>Sincronizando <strong>Halo 1</strong> desde Steam Workshop...</span>");
+      try {
+        const res = await fetch(`https://api.steampowered.com/IPublishedFileService/QueryFiles/v1/?appid=${STEAM_MCC_APP_ID}&search_text=Halo%201&numperpage=20`);
+        if (!res.ok) throw new Error(res.status);
+        const d = await res.json();
+        STEAM_MODS = (d?.response?.publishedfiledetails || []).map(i => ({
+          id: `steam_${i.publishedfileid}`, steamId: String(i.publishedfileid),
+          title: i.title || `Mod Steam #${i.publishedfileid}`, author: "Steam Workshop",
+          description: (i.short_description || "").slice(0, 140), imageUrl: i.preview_url || "",
+          downloadUrl: `https://steamcommunity.com/sharedfiles/filedetails/?id=${i.publishedfileid}`
+        }));
+        setStatus(`<span><strong>${STEAM_MODS.length} mods</strong> sincronizados desde Steam Workshop (Halo 1).</span>`);
+      } catch (_) {
+        STEAM_MODS = [];
+        setStatus(`<span>Sección automática de <strong>Steam Workshop (Halo 1)</strong>. Si el navegador bloquea por CORS, usa la app Android o un proxy.</span><button class="btn-green" onclick="openWorkshop()">Ver Workshop</button>`);
+      }
+      render();
+    }
+    function openWorkshop() {
+      const q = encodeURIComponent(document.getElementById("searchInput").value.trim());
+      open(`https://steamcommunity.com/workshop/browse/?appid=${STEAM_MCC_APP_ID}&searchtext=${q}&requiredtags%5B%5D=Halo+1&browsesort=trend&section=readytouseitems`, "_blank");
+    }
+    function openUploadModal(id = null) {
+      const e = id ? COMMUNITY_MODS.find(m => m.id === id) : null;
+      document.getElementById("modalTitle").textContent = e ? "Actualizar mod (Demo → Completo)" : "Subir mod de Comunidad";
+      document.getElementById("editingModId").value = e ? e.id : "";
+      document.getElementById("mTitle").value = e ? e.title : "";
+      document.getElementById("mAuthor").value = e ? e.author : "";
+      document.getElementById("mVersion").value = e ? e.version : "0.1-demo";
+      document.getElementById("mStage").value = e ? e.stage : "DEMO";
+      document.getElementById("mCategory").value = e ? e.category : "Mapas";
+      document.getElementById("mFolder").value = e ? e.folderName : "";
+      document.getElementById("mDesc").value = e ? e.description : "";
+      document.getElementById("mImage").value = e ? e.imageUrl : "";
+      document.getElementById("mDownload").value = e ? e.downloadUrl : "";
+      document.getElementById("modModal").showModal();
+    }
+    function saveMod() {
+      const eid = document.getElementById("editingModId").value;
+      const title = document.getElementById("mTitle").value.trim();
+      if (!title) return;
+      const item = {
+        id: eid || "mod_" + Date.now(), title,
+        author: document.getElementById("mAuthor").value.trim() || "Comunidad",
+        version: document.getElementById("mVersion").value.trim() || "1.0",
+        stage: document.getElementById("mStage").value,
+        category: document.getElementById("mCategory").value,
+        folderName: (document.getElementById("mFolder").value.trim() || title.toLowerCase().replace(/[^a-z0-9_]+/g, "_")).slice(0, 63),
+        description: document.getElementById("mDesc").value.trim(),
+        imageUrl: document.getElementById("mImage").value.trim(),
+        downloadUrl: document.getElementById("mDownload").value.trim()
+      };
+      if (eid) { const i = COMMUNITY_MODS.findIndex(m => m.id === eid); if (i !== -1) COMMUNITY_MODS[i] = item; }
+      else COMMUNITY_MODS.unshift(item);
+      localStorage.setItem(COMMUNITY_KEY, JSON.stringify(COMMUNITY_MODS));
+      document.getElementById("modModal").close();
+      render();
+    }
+    function setRating(id, v) { userRatings[id] = v; localStorage.setItem(RATINGS_KEY, JSON.stringify(userRatings)); render(); }
+    function renderChips() {
+      document.getElementById("chips").innerHTML = activeTab === "STEAM" ? "" :
+        COMMUNITY_CHIPS.map(c => `<div class="chip ${c === activeChip ? "active" : ""}" onclick="activeChip='${c}';renderChips();render()">${c}</div>`).join("");
+    }
+    function renderStars(id) {
+      const mine = userRatings[id];
+      return [1,2,3,4,5].map(n => `<button class="star-btn ${mine !== undefined && n <= mine ? "filled" : ""}" onclick="setRating('${id}',${n})">★</button>`).join("") +
+        `<button class="zero-btn ${mine === 0 ? "active" : ""}" onclick="setRating('${id}',0)">0★</button>`;
+    }
+    function render() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const s = activeTab === "STEAM";
+      const list = (s ? STEAM_MODS : COMMUNITY_MODS).filter(m => {
+        if (!s && activeChip !== "Todos") {
+          if (activeChip === "Demo" && m.stage !== "DEMO") return false;
+          if (activeChip === "Completo" && m.stage !== "FULL") return false;
+          if (!["Demo","Completo"].includes(activeChip) && m.category !== activeChip) return false;
+        }
+        return !q || m.title.toLowerCase().includes(q) || m.author.toLowerCase().includes(q);
+      });
+      document.getElementById("sectionHeading").innerHTML = `${s ? "Steam Workshop — Halo 1" : "Comunidad (subidos aquí)"} <span class="section-count">(${list.length})</span>`;
+      if (!list.length) {
+        document.getElementById("modGrid").innerHTML = s
+          ? `<div class="empty-state"><p>Aquí aparecen automáticamente los mods de <strong>Halo 1</strong> en <strong>Steam Workshop</strong>.</p><button class="btn-green" onclick="syncSteamWorkshop()">Reintentar</button></div>`
+          : `<div class="empty-state"><p>Aún no hay mods publicados aquí.</p><button class="btn-primary" onclick="openUploadModal()">+ Subir mod de comunidad</button></div>`;
+        return;
+      }
+      document.getElementById("modGrid").innerHTML = list.map(m => {
+        const dest = targetPath(m, s), r = userRatings[m.id];
+        return `<article class="card">
+          <div class="card-img-wrap">
+            ${m.imageUrl ? `<img src="${m.imageUrl}" alt="${m.title}" loading="lazy" />` : ""}
+            <div class="badge-row">
+              <span class="badge ${s ? "badge-mcc" : "badge-community"}">${s ? `MCC_mods/${m.steamId}/` : "mods/"}</span>
+              ${!s ? `<span class="badge ${m.stage === "DEMO" ? "badge-demo" : "badge-full"}">${m.stage === "DEMO" ? "DEMO" : "COMPLETO"} · v${m.version}</span>` : ""}
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${m.title}</div>
+            <div class="card-meta">${m.author}${!s ? ` · ${m.category}` : ""}</div>
+            <div class="card-desc">${m.description || "Sin descripción."}</div>
+            <div class="path-box"><div class="card-path">${dest}</div><button class="btn-copy" onclick="copyPath('${dest}')">Copiar</button></div>
+            <div class="rating-row"><div class="stars">${renderStars(m.id)}</div><div class="rating-label">${r !== undefined ? `${r} / 5` : "Sin voto"}</div></div>
+            <div class="card-actions">
+              ${!s ? `<button class="btn-outline" onclick="openUploadModal('${m.id}')">Actualizar</button>` : ""}
+              <button class="btn-primary" onclick="${m.downloadUrl ? `window.open('${m.downloadUrl}','_blank')` : `copyPath('${dest}')`}">${s ? "Ver en Steam" : (m.downloadUrl ? "Descargar" : "Copiar ruta")}</button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+    setStatus("<span><strong>Comunidad:</strong> aquí subes tus mods o demos (<code>mods/</code>).</span>");
+    renderChips(); render();
+  </script>
+</body>
+</html>
