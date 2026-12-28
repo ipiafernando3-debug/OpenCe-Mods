@@ -1,0 +1,22 @@
+[
+  {
+    "id": "steam_2948112031",
+    "steamId": "2948112031",
+    "title": "Halo 1 Campaign Mod (Ejemplo)",
+    "author": "Steam Workshop",
+    "mode": "Singleplayer",
+    "description": "Reemplaza este item o agrega más bloques aquí para que aparezcan en Steam / MCC con su ruta MCC_mods/<ID>/.",
+    "imageUrl": "https://picsum.photos/seed/halo1sp/640/360",
+    "downloadUrl": "https://steamcommunity.com/workshop/browse/?appid=976730&requiredtags%5B%5D=Halo+1"
+  },
+  {
+    "id": "steam_3120458912",
+    "steamId": "3120458912",
+    "title": "Halo 1 Multiplayer Map (Ejemplo)",
+    "author": "Steam Workshop",
+    "mode": "Multiplayer",
+    "description": "Ejemplo de mapa Multiplayer. Usa el filtro Singleplayer / Multiplayer arriba.",
+    "imageUrl": "https://picsum.photos/seed/halo1mp/640/360",
+    "downloadUrl": "https://steamcommunity.com/workshop/browse/?appid=976730&requiredtags%5B%5D=Halo+1"
+  }
+]
